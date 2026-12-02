@@ -5,7 +5,8 @@ Statut : spécification de départ. Rien n'est mesuré : les chiffres de vitesse
 ## 1. Ce que voit l'utilisateur
 - Écran « Recherche » : zone de saisie **en haut** (comme un moteur de recherche), bouton « Chercher ». Pas de bulle de discussion en bas.
 - Après « Chercher » : message « Bonjour <prénom>, voici les résultats de votre recherche. », puis les fiches arrivent **l'une après l'autre** (flux), jusqu'à 100. La première apparaît sans attendre la fin.
-- Chaque fiche = la carte actuelle (photo, nom, boutons Appeler et Message, mêmes règles D-25 : aucun numéro affiché) + une ligne de description.
+- Chaque fiche = la carte actuelle, **inchangée** (photo, nom, boutons Appeler et Message, mêmes règles D-25 : aucun numéro affiché).
+- **Entre deux cartes** (et avant la première), l'IA affiche un **petit paragraphe de texte libre, hors des cartes**, qui présente le commerce qui suit : ce qu'il vend, à quel prix, la livraison si elle est renseignée. Exemple : « Premier résultat : Chez Aminatou vend des tomates en cageot à 2 000 F, avec livraison dans le quartier. » Puis la carte, puis le paragraphe suivant, et ainsi de suite, au fil du flux (correction de Jeff du 2026-12-02 : le texte sépare les fiches, il n'est pas dans la carte).
 - Pastilles « ce que j'ai compris » (produit, prix, unité, quartier), modifiables (étape ultérieure).
 - Hors serveur d'IA ou en cas d'erreur : repli sur la recherche actuelle, jamais d'écran vide.
 
@@ -40,7 +41,7 @@ Statut : spécification de départ. Rien n'est mesuré : les chiffres de vitesse
 - Mise à jour de l'index : à chaque création/modification/blocage/abonnement (tâche en arrière-plan), plus une commande de réindexation complète.
 
 ## 7. Flux de réponse
-`POST /api/search/smart/` (utilisateur connecté) répond en flux (NDJSON ou SSE, même technique que les appels) : événement `understood` (pastilles), puis `result` (une fiche + description) × jusqu'à 100, puis `done`. Erreur : événement `fallback` et la recherche actuelle prend le relais. Limites d'usage : mêmes quotas que la recherche écrite (D-05, T104).
+`POST /api/search/smart/` (utilisateur connecté) répond en flux (NDJSON ou SSE, même technique que les appels) : événement `understood` (pastilles), puis `result` (un paragraphe d'introduction + une fiche) × jusqu'à 100, puis `done`. Erreur : événement `fallback` et la recherche actuelle prend le relais. Limites d'usage : mêmes quotas que la recherche écrite (D-05, T104).
 
 ## 8. Hors connexion (étape ultérieure)
 Petit index local sur le téléphone (SQLite, mots-clés, ~2 000 comptes, données légères, mise à jour par delta avec marqueurs de suppression). La recherche par le sens exige le serveur.
