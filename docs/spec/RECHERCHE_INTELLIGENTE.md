@@ -1,0 +1,49 @@
+# Recherche intelligente (D-33)
+
+Statut : spécification de départ. Rien n'est mesuré : les chiffres de vitesse et de qualité sont à relever sur le VPS (tâche T186).
+
+## 1. Ce que voit l'utilisateur
+- Écran « Recherche » : zone de saisie **en haut** (comme un moteur de recherche), bouton « Chercher ». Pas de bulle de discussion en bas.
+- Après « Chercher » : message « Bonjour <prénom>, voici les résultats de votre recherche. », puis les fiches arrivent **l'une après l'autre** (flux), jusqu'à 100. La première apparaît sans attendre la fin.
+- Chaque fiche = la carte actuelle (photo, nom, boutons Appeler et Message, mêmes règles D-25 : aucun numéro affiché) + une ligne de description.
+- Pastilles « ce que j'ai compris » (produit, prix, unité, quartier), modifiables (étape ultérieure).
+- Hors serveur d'IA ou en cas d'erreur : repli sur la recherche actuelle, jamais d'écran vide.
+
+## 2. Principe (hybride)
+1. **Interprétation de la demande** : règles (prix « 2000 », « 2 000 F », unités cageot/sac/kilo/litre…, quartier connu) ; le modèle n'intervient que si les règles ne suffisent pas.
+2. **Filtres exacts en SQL** : prix (avec tolérance), unité, quartier/ville, secteur, état de la fiche (validée, non bloquée).
+3. **Proximité de sens** : vecteur de la demande comparé aux vecteurs des commerces (`pgvector`, index HNSW), 100 meilleurs.
+4. **Classement** : exact (produit + prix + unité + quartier) → proche (un critère manque) → « peut vous intéresser » (même produit, autre prix ou quartier voisin). À pertinence égale, abonnés d'abord (comme aujourd'hui). Coupe à 100.
+5. **Descriptions (option C)** : texte factuel préparé à l'avance par fiche (produits, unités, prix, livraison si renseignée), recalculé à chaque changement de la fiche ; pour les 3 à 5 premières fiches, une phrase personnalisée écrite par Qwen à partir **uniquement** des données de la fiche.
+6. **Contrôle automatique** : toute phrase de Qwen est vérifiée (prix, unité, nom doivent exister dans la fiche) ; sinon remplacée par la phrase factuelle.
+
+## 3. Règles non négociables
+- La liste vient **exclusivement** de la base. L'IA n'ajoute, n'invente et ne modifie aucun commerce, prix, unité, quartier.
+- Jamais de numéro de téléphone, pièce d'identité ni donnée interne dans l'index ou dans un texte généré (D-25).
+- Fiche bloquée, rejetée ou supprimée : retirée de l'index immédiatement.
+- Aucune clé ni mot de passe dans le code, les journaux ou les tests.
+
+## 4. Charge (seuil `LLM_MAX_PARALLEL`)
+- Compteur de rédactions en cours côté serveur. Valeur de départ : **4**.
+- Au-delà : bascule immédiate vers la version factuelle, sans file d'attente ni message d'erreur.
+- Délai maximal par phrase (réglage) ; dépassé : même bascule.
+- Cache des phrases pour une même demande normalisée.
+- Le serveur d'IA tourne de préférence sur une machine séparée de l'API et des appels.
+
+## 5. Réglages (variables d'environnement, jamais de valeur secrète versionnée)
+`SEARCH_AI_ENABLED` (défaut `False`), `EMBEDDING_PROVIDER` (`ollama`|`local`|`api`), `EMBEDDING_MODEL` (`multilingual-e5-small`), `LLM_PROVIDER` (`ollama`|`api`), `LLM_MODEL` (`qwen2.5:0.5b`), `OLLAMA_URL`, `LLM_MAX_PARALLEL` (4), `LLM_TIMEOUT_SECONDS`, `SEARCH_RESULT_LIMIT` (100).
+
+## 6. Données
+- Offre : ajouter une **unité** (`unit`, liste fermée : unité, kilo, sac, cageot, litre, lot… à compléter) ; obligatoire pour les nouvelles offres, vide toléré pour les anciennes.
+- Table des vecteurs par commerce : `profile`, `model_name`, `model_version`, `vector`, `source_text_hash`, `updated_at`. Changement de modèle = réindexation par lots, sans coupure ; l'ancien vecteur sert tant que le nouveau n'existe pas.
+- Texte factuel préparé : `facts_text`, `updated_at`.
+- Mise à jour de l'index : à chaque création/modification/blocage/abonnement (tâche en arrière-plan), plus une commande de réindexation complète.
+
+## 7. Flux de réponse
+`POST /api/search/smart/` (utilisateur connecté) répond en flux (NDJSON ou SSE, même technique que les appels) : événement `understood` (pastilles), puis `result` (une fiche + description) × jusqu'à 100, puis `done`. Erreur : événement `fallback` et la recherche actuelle prend le relais. Limites d'usage : mêmes quotas que la recherche écrite (D-05, T104).
+
+## 8. Hors connexion (étape ultérieure)
+Petit index local sur le téléphone (SQLite, mots-clés, ~2 000 comptes, données légères, mise à jour par delta avec marqueurs de suppression). La recherche par le sens exige le serveur.
+
+## 9. Ce qui reste à mesurer ou à décider
+Vitesse de Qwen 0.5B et de l'embedding sur le VPS ; qualité de `multilingual-e5-small` contre `bge-m3` sur 20 phrases d'essai (français, vocabulaire local) ; bon seuil `LLM_MAX_PARALLEL` sur le VPS ; quartier « AD » ; liste d'unités ; licence des modèles (à lire sur les fiches officielles avant usage).

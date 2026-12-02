@@ -146,6 +146,15 @@
 | ☐ | T154 | Mobile : appel WebRTC (flutter_webrtc) — après accord de Jeff | b2 (+ b1) | | |
 | ☐ | T155 | Documentation et comparaison avec Jitsi | orchestrateur | | |
 | ⏸ | T160 | NetBuis Contrats : application autonome de contrats signés (PWA), envoi par WhatsApp (D-32) | session à part | | Confié par Jeff à une autre session Claude Code avec le prompt docs/PROMPT_CONTRATS.md (2026-11-27) |
+| ☐ | T180 | Offres : unité (D-33) | a2 | | |
+| ☐ | T181 | Recherche : interprétation de la demande par règles | a3 | | |
+| ☐ | T182 | Recherche : vecteurs pgvector, indexation, réglages | a3 | | |
+| ☐ | T183 | Recherche hybride et classement (100 résultats) | a3 | | |
+| ☐ | T184 | Recherche : descriptions factuelles + phrases Qwen contrôlées, seuil de charge 4 | a3 | | |
+| ☐ | T185 | Recherche : flux POST /api/search/smart/ 🔒 | a3 | | |
+| ☐ | T186 | Recherche : mesures sur le VPS | orchestrateur | | |
+| ☐ | T187 | Mobile : écran de recherche intelligente | b2 | | |
+| ☐ | T188 | Dashboard : réglage et suivi de la recherche intelligente | c3 + c2 | | |
 | ✅ | T125 | Recette finale contre le cahier de charge | orchestrateur seul | 2026-10-22 | Tableau rempli (aucune ligne sans preuve ; 5 ⚠ nécessitent un téléphone ou une décision de Jeff). Suites finales : serveur 1 699, tableau de bord 347, mobile 1 743, appel de bout en bout p95 58 ms |
 
 ## Cahier de charge → tâches → preuve (rempli à T125)

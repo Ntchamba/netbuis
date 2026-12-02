@@ -737,6 +737,39 @@ Spéc. : `docs/spec/APPELS_WEBRTC.md`. **Jitsi n'est PAS retiré** : le WebRTC s
 
 ---
 
+# PHASE 16 — Recherche intelligente (D-33, ajoutée le 2026-12-02)
+
+Spéc. : `docs/spec/RECHERCHE_INTELLIGENTE.md`. Tout est derrière `SEARCH_AI_ENABLED=False` tant que Jeff n'a pas validé les essais. Aucune clé ni donnée réelle dans les tests (modèles simulés).
+
+### T180 — Offres : unité (a2)
+- **Terminé quand** : champ `unit` (liste fermée) sur l'offre, obligatoire à la création, toléré vide sur l'existant ; migration ; API et OpenAPI à jour ; tests.
+
+### T181 — Interprétation de la demande par règles (a3)
+- **Dépend de** : T180 · **Terminé quand** : service qui extrait produit, prix (formes « 2000 », « 2 000 F »), unité, quartier connu ; jeu de 30 phrases d'essai en français et vocabulaire local, résultats attendus écrits ; tests.
+
+### T182 — Vecteurs : pgvector, table, indexation, réglages (a3)
+- **Dépend de** : T181 · **Terminé quand** : extension et table (nom et version du modèle par vecteur) ; fournisseur d'embeddings derrière `EMBEDDING_PROVIDER` avec un faux fournisseur pour les tests ; indexation à chaque changement, retrait immédiat des fiches bloquées/rejetées/supprimées ; commande de réindexation par lots ; aucune donnée privée dans le texte indexé (test) ; tests.
+
+### T183 — Recherche hybride : filtres exacts + proximité + classement, 100 résultats (a3)
+- **Dépend de** : T182 · **Terminé quand** : classement exact → proche → « peut intéresser », abonnés d'abord à égalité, coupe à 100 ; repli sur la recherche actuelle ; tests de classement.
+
+### T184 — Descriptions : textes factuels préparés + phrases personnalisées contrôlées + seuil de charge (a3)
+- **Dépend de** : T183 · **Terminé quand** : `facts_text` recalculé à chaque changement de fiche ; fournisseur de rédaction derrière `LLM_PROVIDER` (faux fournisseur en test, Ollama en réel) ; contrôle prix/unité/nom, sinon repli factuel ; `LLM_MAX_PARALLEL` (4) et délai maximal, bascule sans erreur ; cache ; tests.
+
+### T185 — Flux `POST /api/search/smart/` (a3)
+- **Dépend de** : T184 · 🔒 vérificateur · **Terminé quand** : événements `understood`, `result`, `done`, `fallback` ; quotas D-05/T104 ; aucun numéro dans le flux (test) ; contrat OpenAPI ; tests.
+
+### T186 — Mesures sur le VPS (orchestrateur)
+- **Dépend de** : T185 · **Terminé quand** : script de charge (4, 8, 20, 50 recherches simultanées) ; temps de Qwen 0.5B, de l'embedding, de la première fiche ; comparaison `multilingual-e5-small` / `bge-m3` sur les 20 phrases d'essai ; rapport `docs/verifications/T186.md` avec les vrais chiffres ou la mention « non mesuré ». Nécessite le VPS de Jeff.
+
+### T187 — Mobile : écran de recherche intelligente (b2)
+- **Dépend de** : T185 · **Maquette** : à fournir par Jeff (sinon fiches existantes + message d'accueil) · **Terminé quand** : zone de saisie en haut, message « Bonjour <prénom>… », fiches affichées au fil du flux, description sous chaque fiche, repli sur la recherche actuelle, accessibilité (T120), tests avec dépôt factice.
+
+### T188 — Dashboard : réglage et suivi de la recherche intelligente (c3 + c2)
+- **Dépend de** : T185 · **Terminé quand** : interrupteur, seuil, état de l'indexation (nombre de fiches indexées, dernière réindexation), requêtes sans résultat ; droits « Administrateur complet » seulement.
+
+---
+
 # Écarts connus entre `docs/TASKS_PAR_AGENT.md` et ce backlog (le backlog l'emporte)
 
 Les colonnes « Ce qu'il faut implémenter » de `TASKS_PAR_AGENT.md` datent d'avant les maquettes. Quand une `Réf.` est citée, **seuls les fichiers à toucher** comptent, et les écarts suivants sont réglés ainsi :
