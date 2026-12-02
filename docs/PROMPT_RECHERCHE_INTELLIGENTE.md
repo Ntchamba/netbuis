@@ -46,7 +46,67 @@ L'écran de recherche devient un **moteur de recherche** (comme Google, pas comm
   > [carte Tomates du Nord]
   > ✦ … (paragraphe en cours d'écriture, curseur clignotant) puis une carte en chargement.
 - Des intertitres discrets peuvent séparer les groupes : « Meilleure correspondance », « Peut aussi vous intéresser ».
-- Barre de navigation du bas inchangée (Accueil, Carte, Forum, Profil). Couleur d'accent orange de l'application.
+- Barre de navigation du bas inchangée (Accueil, Carte, Forum, Profil). Couleur d'accent orange de l'application. **Le détail du design est au §1bis.**
+
+### 1bis. Design détaillé de l'écran (à respecter à la lettre)
+
+**Références obligatoires** : `docs/design/README.md` (jetons), `docs/design/maquettes/Main.dc.html` (écran d'accueil et carte de résultat actuelle), `docs/spec/ACCESSIBILITE.md`, `mobile/lib/core/theme/` (`app_colors.dart`, `app_typography.dart`, `app_theme.dart`). **Utilise les couleurs et styles du thème existant (`AppColors`, `textTheme`), jamais de couleur en dur.** Les maquettes l'emportent sur ce texte s'il les contredit ; dis-le-moi.
+
+**Couleurs (thème existant)**
+- Thème **sombre par défaut** : fond `#0D0D0F`, cartes `#1B1B1E`, bordures `#2A2A2E`, texte `#FFFFFF`, texte secondaire `#9A9A9E`.
+- Thème **clair** : fond `#F7F7F8`, cartes blanches ; texte et icônes d'accent en `#A85A00`, texte secondaire `#6B6B70` (contraste).
+- **Accent orange `#F2942E`**, texte sur l'accent `#1A1200`. (L'image d'essai utilisait un autre orange : c'est celui du thème qui compte.)
+- L'écran suit le thème du téléphone et la bascule de Profil, comme le reste de l'application.
+
+**Typographie (styles existants)** : message d'accueil = `titleMedium` (16, gras 700) ; paragraphes de l'IA = `bodyMedium` (14) en texte principal ; intertitres de groupes = `bodySmall` (13) en texte secondaire ; libellés des pastilles et boutons = `labelLarge` (14, gras 700). Rien ne casse avec une police agrandie par le téléphone.
+
+**Structure de l'écran, de haut en bas**
+1. **En-tête fixe** (reste visible quand on fait défiler) :
+   - champ de saisie arrondi (rayon 14), pleine largeur moins 16 px de marge de chaque côté, icône loupe à gauche, texte d'aide « Que cherchez-vous ? Ex. : un cageot de tomates à 2 000 F », **2 lignes maximum visibles** puis défilement dans le champ ;
+   - bouton **micro** (recherche vocale existante) à l'intérieur du champ, à droite ;
+   - bouton **« Chercher »** à droite du champ : fond accent, texte `#1A1200`, rayon 12–14, icône + mot, hauteur ≥ 48 dp. Sur écran étroit (< 360 px), le bouton passe **sous** le champ, en pleine largeur ;
+   - la touche « Entrée / Rechercher » du clavier lance aussi la recherche ; le clavier se ferme au lancement ;
+   - une croix pour vider le champ quand il contient du texte.
+2. **Pastilles « compris »** sous le champ, après la recherche : fond accent à faible opacité, bordure accent, texte accent (thème clair : `#A85A00`), une icône par type (produit, prix, unité, quartier, secteur). Elles **passent à la ligne** (pas de défilement horizontal, règle des maquettes). Toucher une pastille l'enlève et relance la recherche sans ce critère (une petite croix l'indique).
+3. **Message d'accueil** : « Bonjour <prénom>, voici les résultats de votre recherche. » (sans prénom : « Bonjour, voici… »), puis une fine ligne de séparation avec « N résultats » au centre, en texte secondaire. Le nombre s'actualise pendant l'arrivée des résultats.
+4. **Liste des résultats** (défilement vertical uniquement), en **alternance stricte** :
+   - **Paragraphe de l'IA** : posé **directement sur le fond**, sans cadre ni fond de carte ; petite icône « étincelle » ✦ en accent au début (16 dp) ; marges : 16 px sur les côtés, 12 px au-dessus, 8 px sous le paragraphe ; 3 lignes maximum (au-delà : « … » et la suite visible au toucher) ;
+   - **Carte du commerce** : **le widget de carte actuel de l'application, réutilisé tel quel** (photo à gauche, nom, badge du quartier, bouton **Appeler** plein accent, bouton **Message** à contour), **sans aucune description ajoutée dedans** ; 16 px d'espace sous la carte avant le paragraphe suivant ;
+   - **Intertitres de groupes**, discrets, en texte secondaire, seulement au **début** de chaque groupe : « Meilleure correspondance » (groupe exact), « Proche de votre demande » (groupe proche), « Peut aussi vous intéresser » (groupe voisin). Un groupe vide n'a pas d'intertitre.
+5. **Barre du bas** inchangée : Accueil · Carte · Forum · Profil, l'onglet actif en accent.
+
+**Animation de l'arrivée des résultats (au fil du flux)**
+- Le paragraphe apparaît en **fondu + léger glissement vers le haut** (200 ms), puis sa carte (200 ms, 80 ms après).
+- Pendant qu'un paragraphe rédigé par l'IA arrive : **curseur clignotant** à la fin du texte. Le texte s'affiche d'un coup quand il est complet (pas d'effet « machine à écrire » obligatoire, mais permis s'il ne ralentit rien).
+- **Squelette de chargement** sous le dernier résultat : 2 lignes grises animées (effet « brillance ») pour le prochain paragraphe + une carte grise de la taille d'une vraie carte, tant que le flux n'est pas fini.
+- **Ne jamais faire sauter la liste** : si l'utilisateur a fait défiler vers le bas, les nouveaux résultats s'ajoutent en dessous sans le ramener en haut.
+- Si le téléphone a activé « réduire les animations » : aucune animation, affichage direct.
+- Fin du flux : le squelette disparaît, une ligne « Fin des résultats » en texte secondaire.
+
+**Les 10 premiers résultats d'abord, puis la suite** : la liste affiche les résultats au fil du flux ; au-delà de **20 cartes affichées**, les suivantes restent en mémoire et un bouton « Voir plus de résultats » (pleine largeur, contour accent) ajoute les 20 suivantes, jusqu'à 100. (Évite une liste interminable pour les petits téléphones.)
+
+**États de l'écran**
+- **Avant la recherche** (écran vide) : sous la barre, « Vos derniers commerces consultés » (les 10 de l'historique, T189) puis les catégories existantes de l'accueil si l'écran les avait.
+- **Recherche en cours, rien encore reçu** : pastilles en squelette + message « Je cherche pour vous… » avec une petite animation de points, en moins de 300 ms après le toucher.
+- **Aucun résultat** : illustration simple (icône loupe), « Je n'ai trouvé aucun commerce pour cette demande. », deux boutons : « Élargir la recherche » (retire le prix et le quartier) et « Parler à quelqu'un » (raccourci d'appel vers l'équipe NetBuis existant).
+- **Repli** (événement `fallback` ou erreur) : la recherche actuelle s'affiche **sans message d'erreur technique** ; au plus une petite ligne « Résultats simples affichés ».
+- **Hors connexion** : bandeau hors connexion existant (`offline_banner.dart`) + « Vos derniers commerces consultés » (T189). Appeler / Message → « Pas de connexion Internet ».
+- **Trop de recherches** (limiteur, code 429) : « Vous cherchez très vite. Réessayez dans quelques secondes. »
+
+**Comportements**
+- Toucher la carte (hors boutons) ouvre la fiche du commerce, comme aujourd'hui ; revenir conserve la liste et la position de défilement.
+- Appeler et Message gardent **exactement** leur comportement actuel (aucun numéro affiché).
+- Une nouvelle recherche **annule** le flux précédent (pas de mélange de résultats).
+- Tirer vers le bas en haut de la liste relance la même recherche.
+- Le texte de la recherche reste dans le champ après l'envoi, pour pouvoir le corriger.
+
+**Accessibilité (`docs/spec/ACCESSIBILITE.md`)**
+- Cibles tactiles ≥ 48 dp, contraste ≥ 4,5:1, rien ne casse à 360 px de large.
+- Lecteur d'écran : chaque **paragraphe est lu avant sa carte** ; chaque carte annonce « nom, quartier, bouton Appeler, bouton Message » ; les nouveaux résultats sont annoncés poliment (« 5 nouveaux résultats ») sans couper la lecture.
+- **Écoute à voix haute** : un petit bouton haut-parleur à droite du message d'accueil lit le paragraphe de l'IA et le nom du commerce, résultat par résultat (synthèse vocale du téléphone, comme les autres textes longs de l'application).
+- Les pastilles sont lues avec leur type (« Prix : 2 000 francs »).
+
+**À livrer avec T187** : 4 captures d'écran (thème sombre, thème clair, état « aucun résultat », état hors connexion) dans `docs/verifications/T187/`, et un test de widget qui vérifie l'alternance paragraphe → carte et l'absence de texte de description à l'intérieur de la carte.
 
 ### 2. Choix techniques arrêtés
 
@@ -143,7 +203,7 @@ La première carte doit partir **sans attendre** Qwen : si son paragraphe n'est 
 
 **T186 — Mesures** (je les lance sur mon PC puis sur le VPS ; prépare tout). Terminé quand : script de charge (`scripts/mesure_recherche/`) qui lance 1, 4, 8, 20, 50, 100, 500 et **1 000 recherches simultanées** (avec un jeu de 10 000 commerces simulés) et mesure : temps avant la première carte (objectif : moins de 2 s pour 95 % des recherches), temps total, erreurs, part de paragraphes Qwen vs gabarit, temps d'un vecteur, mémoire et processeur du serveur ; le palier où ça casse doit être écrit noir sur blanc ; script de comparaison `multilingual-e5-small` / `bge-m3` sur 20 phrases d'essai ; guide `docs/deployment/RECHERCHE_IA.md` : installer Ollama, `ollama pull qwen2.5:0.5b`, installer le modèle de vecteurs, installer `pgvector` dans PostgreSQL (local et VPS Docker), activer les réglages ; rapport `docs/verifications/T186.md` avec **les vrais chiffres ou « non mesuré »** (n'invente aucun chiffre).
 
-**T187 — Mobile : écran de recherche intelligente**. Terminé quand : écran conforme au §1 (barre en haut + « Chercher », pastilles, « Bonjour <prénom>… », **paragraphe hors carte puis carte, en alternance**, cartes = widget de carte actuel **réutilisé sans description dedans**, paragraphe en cours avec curseur et carte squelette pendant le chargement, intertitres de groupes) ; lecture du flux au fil de l'eau ; repli sur la recherche actuelle ; bandeau hors connexion existant réutilisé ; accessibilité (lecteur d'écran : chaque paragraphe lu avant sa carte, boutons étiquetés) ; tests de widgets avec un **dépôt factice** qui simule le flux ; `flutter analyze` sans erreur.
+**T187 — Mobile : écran de recherche intelligente**. Terminé quand : écran conforme au §1 et au **§1bis (design détaillé, états, animations, accessibilité, captures)** (barre en haut + « Chercher », pastilles, « Bonjour <prénom>… », **paragraphe hors carte puis carte, en alternance**, cartes = widget de carte actuel **réutilisé sans description dedans**, paragraphe en cours avec curseur et carte squelette pendant le chargement, intertitres de groupes) ; lecture du flux au fil de l'eau ; repli sur la recherche actuelle ; bandeau hors connexion existant réutilisé ; accessibilité (lecteur d'écran : chaque paragraphe lu avant sa carte, boutons étiquetés) ; tests de widgets avec un **dépôt factice** qui simule le flux ; `flutter analyze` sans erreur.
 
 **T189 — Mobile : hors connexion = les 10 derniers comptes de l'historique** (après T187). Le téléphone **ne stocke pas** les 100 résultats ni un index de comptes : il garde **seulement les 10 derniers comptes que l'utilisateur a consultés ou appelés**. Terminé quand :
 - une petite base **SQLite** locale (vérifie d'abord si l'application a déjà un stockage local réutilisable ; sinon demande-moi avant d'ajouter un paquet) contient **au plus 10 comptes** : une seule liste, sans doublon, le plus récent en premier ; consulter ou appeler un 11ᵉ compte efface le plus ancien ;

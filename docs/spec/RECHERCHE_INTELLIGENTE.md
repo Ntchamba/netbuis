@@ -10,6 +10,8 @@ Statut : spécification de départ. Rien n'est mesuré : les chiffres de vitesse
 - Pastilles « ce que j'ai compris » (produit, prix, unité, quartier), modifiables (étape ultérieure).
 - Hors serveur d'IA ou en cas d'erreur : repli sur la recherche actuelle, jamais d'écran vide.
 
+- **Design détaillé** (couleurs du thème, en-tête fixe, pastilles, animations, états vide / aucun résultat / repli / hors connexion / limiteur, « Voir plus » par 20, accessibilité, écoute à voix haute) : voir le §1bis de `docs/PROMPT_RECHERCHE_INTELLIGENTE.md`, qui fait foi pour T187.
+
 ## 2. Principe (hybride)
 1. **Interprétation de la demande** : règles (prix « 2000 », « 2 000 F », unités cageot/sac/kilo/litre…, quartier connu) ; le modèle n'intervient que si les règles ne suffisent pas.
 2. **Filtres exacts en SQL** : prix (avec tolérance), unité, quartier/ville, secteur, état de la fiche (validée, non bloquée).
