@@ -741,20 +741,20 @@ Spéc. : `docs/spec/APPELS_WEBRTC.md`. **Jitsi n'est PAS retiré** : le WebRTC s
 
 Spéc. : `docs/spec/RECHERCHE_INTELLIGENTE.md`. Tout est derrière `SEARCH_AI_ENABLED=False` tant que Jeff n'a pas validé les essais. Aucune clé ni donnée réelle dans les tests (modèles simulés).
 
-### T180 — Offres : unité (a2)
-- **Terminé quand** : champ `unit` (liste fermée) sur l'offre, obligatoire à la création, toléré vide sur l'existant ; migration ; API et OpenAPI à jour ; tests.
+### T180 — ANNULÉE (Jeff, 2026-12-02)
+- Pas de champ unité sur les offres : la recherche par le sens compare la demande à chaque offre écrite librement. Correction éventuelle : `docs/PROMPT_CORRECTION_SANS_UNITE.md`.
 
 ### T181 — Interprétation de la demande par règles (a3)
-- **Dépend de** : T180 · **Terminé quand** : service qui extrait produit, prix (formes « 2000 », « 2 000 F »), unité, quartier connu ; jeu de 30 phrases d'essai en français et vocabulaire local, résultats attendus écrits ; tests.
+- **Terminé quand** : service qui extrait ce qui est cherché, prix (formes « 2000 », « 2 000 F »), quartier connu, secteur (pas d'unité) ; jeu de 30 phrases d'essai en français et vocabulaire local, résultats attendus écrits ; tests.
 
 ### T182 — Vecteurs : pgvector, table, indexation, réglages (a3)
-- **Dépend de** : T181 · **Terminé quand** : extension et table (nom et version du modèle par vecteur) ; fournisseur d'embeddings derrière `EMBEDDING_PROVIDER` avec un faux fournisseur pour les tests ; indexation à chaque changement, retrait immédiat des fiches bloquées/rejetées/supprimées ; commande de réindexation par lots ; aucune donnée privée dans le texte indexé (test) ; tests.
+- **Dépend de** : T181 · **Terminé quand** : un vecteur **par offre** (et par commerce sans offre) ; extension et table (nom et version du modèle par vecteur) ; fournisseur d'embeddings derrière `EMBEDDING_PROVIDER` avec un faux fournisseur pour les tests ; indexation à chaque changement, retrait immédiat des fiches bloquées/rejetées/supprimées ; commande de réindexation par lots ; aucune donnée privée dans le texte indexé (test) ; tests.
 
 ### T183 — Recherche hybride : filtres exacts + proximité + classement, 100 résultats (a3)
 - **Dépend de** : T182 · **Terminé quand** : classement exact → proche → « peut intéresser », abonnés d'abord à égalité, coupe à 100 ; repli sur la recherche actuelle ; tests de classement.
 
 ### T184 — Descriptions : textes factuels préparés + phrases personnalisées contrôlées + seuil de charge (a3)
-- **Dépend de** : T183 · **Terminé quand** : `facts_text` recalculé à chaque changement de fiche ; fournisseur de rédaction derrière `LLM_PROVIDER` (faux fournisseur en test, Ollama en réel) ; contrôle prix/unité/nom, sinon repli factuel ; `LLM_MAX_PARALLEL` (4) et délai maximal, bascule sans erreur ; cache ; tests.
+- **Dépend de** : T183 · **Terminé quand** : `facts_text` recalculé à chaque changement de fiche ; fournisseur de rédaction derrière `LLM_PROVIDER` (faux fournisseur en test, Ollama en réel) ; contrôle prix/nom d'offre/nom du commerce, sinon repli factuel ; `LLM_MAX_PARALLEL` (4) et délai maximal, bascule sans erreur ; cache ; tests.
 
 ### T185 — Flux `POST /api/search/smart/` (a3)
 - **Dépend de** : T184 · 🔒 vérificateur · **Terminé quand** : événements `understood`, `result`, `done`, `fallback` ; quotas D-05/T104 ; aucun numéro dans le flux (test) ; contrat OpenAPI ; tests.

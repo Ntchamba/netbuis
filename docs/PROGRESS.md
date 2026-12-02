@@ -146,7 +146,7 @@
 | ☐ | T154 | Mobile : appel WebRTC (flutter_webrtc) — après accord de Jeff | b2 (+ b1) | | |
 | ☐ | T155 | Documentation et comparaison avec Jitsi | orchestrateur | | |
 | ⏸ | T160 | NetBuis Contrats : application autonome de contrats signés (PWA), envoi par WhatsApp (D-32) | session à part | | Confié par Jeff à une autre session Claude Code avec le prompt docs/PROMPT_CONTRATS.md (2026-11-27) |
-| ☐ | T180 | Offres : unité (D-33) | a2 | | |
+| ✖ | T180 | Offres : unité — ANNULÉE par Jeff (2026-12-02) : pas de champ unité, recherche offre par offre | — | 2026-12-02 | |
 | ☐ | T181 | Recherche : interprétation de la demande par règles | a3 | | |
 | ☐ | T182 | Recherche : vecteurs pgvector, indexation, réglages | a3 | | |
 | ☐ | T183 | Recherche hybride et classement (100 résultats) | a3 | | |

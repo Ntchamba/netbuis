@@ -9,7 +9,7 @@
 
 Tu travailles sur **NetBuis**, une application d'annuaire de commerces locaux (Maroua, Cameroun) : backend **Django 5.2 + Django REST Framework + PostgreSQL** (`backend/`), application **Flutter** (`mobile/`), tableau de bord **React + Vite + TypeScript** (`dashboard/`). Je suis Jeff, le porteur du projet. Réponds-moi en **français**, simplement, sans jargon inutile.
 
-Ta mission : construire la **recherche intelligente** décrite ci-dessous, **tâche par tâche (T180 → T189)**, en vérifiant chaque tâche avant de passer à la suivante.
+Ta mission : construire la **recherche intelligente** décrite ci-dessous, **tâche par tâche (T181 → T189 ; T180 est annulée)**, en vérifiant chaque tâche avant de passer à la suivante.
 
 ### 0. Avant de commencer (obligatoire)
 
@@ -22,7 +22,7 @@ Ta mission : construire la **recherche intelligente** décrite ci-dessous, **tâ
    - le limiteur de la recherche (`DEFAULT_THROTTLE_RATES["search"]` dans `backend/config/settings/base.py`) ;
    - mobile : `mobile/lib/features/search/` (`presentation/screens/search_screen.dart`, `results_screen.dart`, `widgets/result_card.dart`, `offline_banner.dart`) ;
    - dashboard : `dashboard/src/modules/` (ou équivalent).
-3. Fais-moi un **court rapport** (10 lignes max) de ce que tu as trouvé et des écarts avec ce prompt, **puis commence T180** sans attendre, sauf si un écart bloque.
+3. Fais-moi un **court rapport** (10 lignes max) de ce que tu as trouvé et des écarts avec ce prompt, **puis commence T181** sans attendre, sauf si un écart bloque.
 
 ### 1. Ce que je veux (décision D-33)
 
@@ -67,7 +67,7 @@ L'écran de recherche devient un **moteur de recherche** (comme Google, pas comm
    - bouton **« Chercher »** à droite du champ : fond accent, texte `#1A1200`, rayon 12–14, icône + mot, hauteur ≥ 48 dp. Sur écran étroit (< 360 px), le bouton passe **sous** le champ, en pleine largeur ;
    - la touche « Entrée / Rechercher » du clavier lance aussi la recherche ; le clavier se ferme au lancement ;
    - une croix pour vider le champ quand il contient du texte.
-2. **Pastilles « compris »** sous le champ, après la recherche : fond accent à faible opacité, bordure accent, texte accent (thème clair : `#A85A00`), une icône par type (produit, prix, unité, quartier, secteur). Elles **passent à la ligne** (pas de défilement horizontal, règle des maquettes). Toucher une pastille l'enlève et relance la recherche sans ce critère (une petite croix l'indique).
+2. **Pastilles « compris »** sous le champ, après la recherche : fond accent à faible opacité, bordure accent, texte accent (thème clair : `#A85A00`), une icône par type (ce qui est cherché, prix, quartier, secteur). Elles **passent à la ligne** (pas de défilement horizontal, règle des maquettes). Toucher une pastille l'enlève et relance la recherche sans ce critère (une petite croix l'indique).
 3. **Message d'accueil** : « Bonjour <prénom>, voici les résultats de votre recherche. » (sans prénom : « Bonjour, voici… »), puis une fine ligne de séparation avec « N résultats » au centre, en texte secondaire. Le nombre s'actualise pendant l'arrivée des résultats.
 4. **Liste des résultats** (défilement vertical uniquement), en **alternance stricte** :
    - **Paragraphe de l'IA** : posé **directement sur le fond**, sans cadre ni fond de carte ; petite icône « étincelle » ✦ en accent au début (16 dp) ; marges : 16 px sur les côtés, 12 px au-dessus, 8 px sous le paragraphe ; 3 lignes maximum (au-delà : « … » et la suite visible au toucher) ;
@@ -112,7 +112,7 @@ L'écran de recherche devient un **moteur de recherche** (comme Google, pas comm
 
 - **Option C** pour les textes :
   - pour **les 5 premiers** résultats : paragraphe **rédigé par l'IA** (Qwen) à partir **uniquement** des données de la fiche ;
-  - pour **tous les autres** : paragraphe **court composé par un gabarit** à partir des données de la fiche, sans IA (ex. « Autre résultat : <nom> vend <produit> à <prix> F le <unité>, quartier <quartier>. »), préparé à l'avance et recalculé à chaque modification de la fiche.
+  - pour **tous les autres** : paragraphe **court composé par un gabarit** à partir des données de la fiche, sans IA (ex. « Autre résultat : <nom du commerce> propose « <nom de l'offre> » à <prix> F, quartier <quartier>. » ; sans prix : « prix sur demande »), préparé à l'avance et recalculé à chaque modification de la fiche.
 - **Modèle de rédaction** : **Qwen2.5 0.5B**, libre, en local, servi par **Ollama** (`qwen2.5:0.5b`).
 - **Modèle de vecteurs (embeddings)** : **`intfloat/multilingual-e5-small`** (licence MIT, multilingue) ; à comparer plus tard à **`bge-m3`** (vérifier sa licence sur sa fiche officielle avant usage). Ne prends pas `nomic-embed-text` (surtout anglais).
 - **Base vectorielle** : l'extension **`pgvector`** dans le PostgreSQL existant (pas de nouvelle base). Index HNSW.
@@ -121,9 +121,9 @@ L'écran de recherche devient un **moteur de recherche** (comme Google, pas comm
 
 ### 3. Règles non négociables
 
-1. **La liste vient exclusivement de la base.** L'IA n'ajoute, n'invente ni ne modifie aucun commerce, prix, unité, quartier, livraison.
-2. **Contrôle automatique** de chaque paragraphe de Qwen : chaque prix, unité, nom de commerce et quartier cité doit exister dans la fiche ; sinon on remplace par le paragraphe de gabarit. Pas de mention de livraison si elle n'est pas renseignée.
-3. **Prix, unité, quartier, secteur, état de la fiche = filtres exacts en SQL** (prix avec tolérance). Les vecteurs ne servent qu'au **sens** (« tomates » ≈ « légumes frais »).
+1. **La liste vient exclusivement de la base.** L'IA n'ajoute, n'invente ni ne modifie aucun commerce, offre, prix, quartier, livraison.
+2. **Contrôle automatique** de chaque paragraphe de Qwen : chaque prix, nom d'offre, nom de commerce et quartier cité doit exister dans la fiche ou ses offres ; sinon on remplace par le paragraphe de gabarit. Pas de mention de livraison si elle n'est pas renseignée.
+3. **La recherche par le sens se fait offre par offre.** Chaque **offre** de la vue Offre (ce que le commerçant propose, écrit librement : « un cageot de tomates à 2 000 F », « un ordinateur portable à 150 000 F ») a son propre vecteur, comparé à la demande du client. **Aucun champ « unité » n'est ajouté** : l'unité (cageot, kilo, sac…) reste dans le texte libre de l'offre, et c'est la proximité de sens qui la prend en compte. Le **quartier/ville**, le **secteur** et l'**état de la fiche** sont des filtres SQL ; le **prix demandé**, s'il est donné, sert à **classer** (offres au prix le plus proche d'abord, avec le champ `price_fcfa` existant), pas à exclure.
 4. **Aucun numéro de téléphone** (commerçant ou utilisateur), aucune pièce d'identité, aucune donnée interne dans l'index, dans les textes générés, dans le flux ni dans les journaux. Les appels continuent de passer par l'équipe NetBuis comme aujourd'hui.
 5. Fiche **bloquée, rejetée, non validée ou supprimée** : jamais dans les résultats, retirée de l'index immédiatement.
 6. À pertinence égale, les **abonnés passent d'abord** (comme la recherche actuelle).
@@ -155,25 +155,25 @@ Ajoute-les dans les réglages Django, dans le fichier d'exemple d'environnement 
 
 ### 5. Données
 
-- **Offre** : nouveau champ `unit` (liste fermée : `unite`, `kilo`, `sac`, `cageot`, `litre`, `lot`, `douzaine`, `tas`, `bassine`, `autre` ; libellés français). **Obligatoire à la création et à la modification d'une offre** via l'API ; **vide toléré** pour les offres existantes (migration sans valeur imposée).
-- **Vecteurs** : table dédiée (dans `apps/search`), une ligne par commerce et par modèle : `profile`, `model_name`, `model_version`, `dimensions`, `vector`, `source_text_hash`, `updated_at`. Changement de modèle = **réindexation par lots, sans coupure** (l'ancien vecteur sert tant que le nouveau n'existe pas).
-- **Texte indexé** d'un commerce : nom, secteur, quartier/ville, noms et descriptions des offres, unités, prix. **Rien d'autre** (test qui le prouve).
+- **Offre : aucun changement du modèle.** Pas de champ unité ni d'autre champ. On utilise les champs existants de la vue Offre (`name`, `description`, `price_fcfa` — vide = « sur demande » —, `catalog_product` s'il existe) et le commerce auquel l'offre appartient.
+- **Vecteurs** : table dédiée (dans `apps/search`), une ligne **par offre** et par modèle : `offer`, `profile` (pour filtrer vite), `model_name`, `model_version`, `dimensions`, `vector`, `source_text_hash`, `updated_at`. Changement de modèle = **réindexation par lots, sans coupure** (l'ancien vecteur sert tant que le nouveau n'existe pas).
+- **Texte indexé, pour chaque offre** : nom de l'offre, description de l'offre, prix (« 2 000 F » ou « prix sur demande »), puis, pour le contexte, nom du commerce, secteur, quartier/ville. **Rien d'autre** (test qui le prouve). Un commerce **sans offre** reçoit un vecteur à partir de son nom, secteur et description, pour rester trouvable.
 - **Paragraphe de gabarit** préparé : `facts_text` + `updated_at`, recalculé à chaque changement de la fiche ou de ses offres.
-- **Mise à jour de l'index** : à chaque création / modification / validation / rejet / blocage / abonnement / suppression (signal + traitement léger ; s'il existe déjà un mécanisme de tâches de fond, réutilise-le, sinon une commande de rattrapage), plus une commande `python manage.py reindex_search [--model ...] [--batch-size ...]`.
+- **Mise à jour de l'index** : à chaque création / modification / suppression d'une **offre**, et à chaque modification / validation / rejet / blocage / abonnement / suppression du **commerce** (signal + traitement léger ; s'il existe déjà un mécanisme de tâches de fond, réutilise-le, sinon une commande de rattrapage), plus une commande `python manage.py reindex_search [--model ...] [--batch-size ...]`.
 
 ### 6. Fonctionnement d'une recherche
 
-1. **Interprétation par règles** (sans IA) : produit, prix (« 2000 », « 2 000 F », « 2000 francs », « 2 000 FCFA »), unité (et pluriels : cageots, sacs, kg…), quartier/ville connus (table des zones existante), secteur. L'IA n'intervient pas à cette étape au départ.
-2. **Filtres exacts en SQL** (prix ± tolérance, unité, zone, secteur, fiche visible).
-3. **Proximité de sens** : vecteur de la demande (préfixe `query: ` pour e5, `passage: ` pour les textes indexés — à vérifier sur la fiche du modèle) comparé aux vecteurs des commerces, avec `pgvector`.
-4. **Classement** en trois groupes : **exact** (produit + prix + unité + quartier) → **proche** (un critère manque) → **peut vous intéresser** (même produit, autre prix ou quartier voisin) ; à l'intérieur : proximité de sens, puis abonnés d'abord ; coupe à `SEARCH_RESULT_LIMIT`.
+1. **Interprétation par règles** (sans IA) : ce qui est cherché (le reste de la phrase, gardé tel quel pour le vecteur), prix (« 2000 », « 2 000 F », « 2000 francs », « 2 000 FCFA »), quartier/ville connus (table des zones existante), secteur. On n'extrait pas d'unité : elle reste dans le texte cherché. L'IA n'intervient pas à cette étape au départ.
+2. **Filtres SQL** : zone, secteur, fiche visible (validée, non bloquée, non supprimée).
+3. **Proximité de sens** : vecteur de la demande (préfixe `query: ` pour e5, `passage: ` pour les textes indexés — à vérifier sur la fiche du modèle) comparé aux vecteurs **des offres**, avec `pgvector` ; on garde la **meilleure offre de chaque commerce** (un commerce n'apparaît qu'une fois, avec l'offre qui correspond le mieux, qui sert au paragraphe).
+4. **Classement** en trois groupes : **exact** (offre très proche par le sens + prix proche du prix demandé + bon quartier) → **proche** (un de ces points manque) → **peut vous intéresser** (offre de sens voisin, autre prix ou quartier voisin) ; à l'intérieur : proximité de sens, puis écart de prix, puis abonnés d'abord ; les seuils sont des réglages ; coupe à `SEARCH_RESULT_LIMIT`.
 5. **Paragraphes** : Qwen pour les `LLM_PERSONALIZED_COUNT` premiers (si le seuil de charge le permet), gabarit pour les autres ; contrôle automatique (règle 2) ; cache par demande normalisée.
 
 ### 7. Route et flux
 
 `POST /api/search/smart/` — utilisateur connecté, même limiteur que la recherche écrite. Corps : `{ "q": "<phrase>", "zone": <optionnel> }`. Réponse **en flux**, avec la même technique que les flux des appels. Événements, dans l'ordre :
 
-- `understood` : `{ "chips": [{"type": "product|price|unit|zone|sector", "label": "..."}], "greeting": "Bonjour <prénom>, voici les résultats de votre recherche.", "total": N }` (si le prénom est vide : « Bonjour, voici… ») ;
+- `understood` : `{ "chips": [{"type": "query|price|zone|sector", "label": "..."}], "greeting": "Bonjour <prénom>, voici les résultats de votre recherche.", "total": N }` (si le prénom est vide : « Bonjour, voici… ») ;
 - `result` (répété jusqu'à 100) : `{ "rank": 1, "group": "exact|close|related", "intro": "<paragraphe>", "intro_source": "llm|template", "business": { …mêmes champs que la carte de la recherche actuelle, sans numéro… } }` ;
 - `done` : `{ "count": N }` ;
 - `fallback` : `{ "reason": "..." }` → le client bascule sur la recherche actuelle.
@@ -182,13 +182,13 @@ La première carte doit partir **sans attendre** Qwen : si son paragraphe n'est 
 
 ### 8. Plan, dans l'ordre (une tâche validée = un commit `Txxx : titre`)
 
-**T180 — Offres : unité** (backend). Terminé quand : champ `unit`, migration, validation (obligatoire à la création/modification), API et OpenAPI à jour, tests ; formulaire d'offre mobile et dashboard mis à jour si l'offre y est éditée.
+**T180 — ANNULÉE** (Jeff, 2026-12-02) : on n'ajoute **pas** de champ unité aux offres. Si un champ `unit` a déjà été ajouté dans ce dossier, applique d'abord le prompt de correction `docs/PROMPT_CORRECTION_SANS_UNITE.md`.
 
 **T181 — Interprétation de la demande par règles**. Terminé quand : service d'extraction ; **30 phrases d'essai** (français, tournures locales, fautes courantes) avec résultat attendu écrit, dans un fichier de données de test ; tests verts.
 
-**T182 — Vecteurs** : `pgvector`, table, fournisseurs. Terminé quand : migration qui crée l'extension (et qui échoue avec un message clair si l'extension n'est pas installée sur le serveur PostgreSQL) ; fournisseurs `fake` / `ollama` derrière `EMBEDDING_PROVIDER` ; indexation automatique et retrait immédiat (tests) ; commande `reindex_search` par lots ; test « aucune donnée privée dans le texte indexé ».
+**T182 — Vecteurs** : `pgvector`, table, fournisseurs. Terminé quand : vecteurs **par offre** (et pour les commerces sans offre) ; migration qui crée l'extension (et qui échoue avec un message clair si l'extension n'est pas installée sur le serveur PostgreSQL) ; fournisseurs `fake` / `ollama` derrière `EMBEDDING_PROVIDER` ; indexation automatique et retrait immédiat (tests) ; commande `reindex_search` par lots ; test « aucune donnée privée dans le texte indexé ».
 
-**T183 — Recherche hybride et classement**. Terminé quand : trois groupes, abonnés d'abord à égalité, coupe à 100, fiches invisibles exclues ; repli sur la recherche actuelle si les vecteurs manquent ; tests de classement avec le faux fournisseur.
+**T183 — Recherche hybride et classement**. Terminé quand : un commerce une seule fois (sa meilleure offre), trois groupes, prix demandé utilisé pour classer et non pour exclure, abonnés d'abord à égalité, coupe à 100, fiches invisibles exclues ; repli sur la recherche actuelle si les vecteurs manquent ; tests de classement avec le faux fournisseur.
 
 **T184 — Paragraphes et seuil de charge**. Terminé quand : `facts_text` recalculé à chaque changement ; fournisseur de rédaction `fake` / `ollama` derrière `LLM_PROVIDER` ; consigne envoyée à Qwen courte, en français, avec uniquement les données de la fiche, demandant **une seule phrase** ; contrôle automatique (règle 2) avec tests de phrases fausses rejetées ; `LLM_MAX_PARALLEL` (compteur fiable même avec plusieurs processus, ex. verrou PostgreSQL) et `LLM_TIMEOUT_SECONDS` avec bascule sans erreur (tests) ; cache.
 
@@ -208,7 +208,7 @@ La première carte doit partir **sans attendre** Qwen : si son paragraphe n'est 
 **T189 — Mobile : hors connexion = les 10 derniers comptes de l'historique** (après T187). Le téléphone **ne stocke pas** les 100 résultats ni un index de comptes : il garde **seulement les 10 derniers comptes que l'utilisateur a consultés ou appelés**. Terminé quand :
 - une petite base **SQLite** locale (vérifie d'abord si l'application a déjà un stockage local réutilisable ; sinon demande-moi avant d'ajouter un paquet) contient **au plus 10 comptes** : une seule liste, sans doublon, le plus récent en premier ; consulter ou appeler un 11ᵉ compte efface le plus ancien ;
 - un compte entre dans la liste quand l'utilisateur **ouvre sa fiche** ou **touche Appeler** ;
-- données **légères** uniquement : nom, secteur, quartier, petite photo (miniature), 3 offres maximum (nom, unité, prix), date de dernière consultation/appel ; **aucun numéro de téléphone** (test qui le prouve) ;
+- données **légères** uniquement : nom, secteur, quartier, petite photo (miniature), 3 offres maximum (nom, prix), date de dernière consultation/appel ; **aucun numéro de téléphone** (test qui le prouve) ;
 - **hors connexion**, l'écran de recherche affiche « Vos derniers commerces consultés » avec ces 10 cartes (même carte que d'habitude) et une recherche simple par mots dans ces 10 seulement ; les boutons Appeler et Message restent visibles mais affichent « Pas de connexion Internet » au toucher ;
 - la liste est **effacée à la déconnexion** du compte (test) ;
 - tests unitaires et de widgets ; `flutter analyze` sans erreur.
@@ -231,6 +231,6 @@ La première carte doit partir **sans attendre** Qwen : si son paragraphe n'est 
 - si `pgvector` ou Ollama ne peut pas être installé sur ma machine : dis-moi exactement quoi installer ;
 - à la fin de T189 : rapport final court (ce qui marche, ce qui est mesuré, ce qui ne l'est pas, ce que je dois tester sur mon téléphone).
 
-Points encore ouverts (n'invente pas, laisse un réglage ou un `À COMPLÉTER`) : la liste complète des quartiers de Maroua ; la liste définitive des unités. (« Domayo », « AD » ou tout autre quartier cité dans ce prompt ne sont que des exemples.)
+Points encore ouverts (n'invente pas, laisse un réglage ou un `À COMPLÉTER`) : la liste complète des quartiers de Maroua. (« Domayo », « AD » ou tout autre quartier cité dans ce prompt ne sont que des exemples.)
 
 ## FIN DU PROMPT
