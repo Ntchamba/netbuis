@@ -760,7 +760,7 @@ Spéc. : `docs/spec/RECHERCHE_INTELLIGENTE.md`. Tout est derrière `SEARCH_AI_EN
 - **Dépend de** : T184 · 🔒 vérificateur · **Terminé quand** : événements `understood`, `result`, `done`, `fallback` ; quotas D-05/T104 ; aucun numéro dans le flux (test) ; contrat OpenAPI ; tests.
 
 ### T186 — Mesures sur le VPS (orchestrateur)
-- **Dépend de** : T185 · **Terminé quand** : script de charge (4, 8, 20, 50 recherches simultanées) ; temps de Qwen 0.5B, de l'embedding, de la première fiche ; comparaison `multilingual-e5-small` / `bge-m3` sur les 20 phrases d'essai ; rapport `docs/verifications/T186.md` avec les vrais chiffres ou la mention « non mesuré ». Nécessite le VPS de Jeff.
+- **Dépend de** : T185 · **Terminé quand** : script de charge (1 à 1 000 recherches simultanées, 10 000 commerces simulés, objectif première carte < 2 s pour 95 %) ; temps de Qwen 0.5B, de l'embedding, de la première fiche ; comparaison `multilingual-e5-small` / `bge-m3` sur les 20 phrases d'essai ; rapport `docs/verifications/T186.md` avec les vrais chiffres ou la mention « non mesuré ». Nécessite le VPS de Jeff.
 
 ### T187 — Mobile : écran de recherche intelligente (b2)
 - **Dépend de** : T185 · **Maquette** : à fournir par Jeff (sinon fiches existantes + message d'accueil) · **Terminé quand** : zone de saisie en haut, message « Bonjour <prénom>… », fiches affichées au fil du flux, paragraphe de texte entre chaque fiche (hors de la carte), repli sur la recherche actuelle, accessibilité (T120), tests avec dépôt factice.
