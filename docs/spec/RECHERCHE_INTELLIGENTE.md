@@ -43,8 +43,11 @@ Statut : spécification de départ. Rien n'est mesuré : les chiffres de vitesse
 ## 7. Flux de réponse
 `POST /api/search/smart/` (utilisateur connecté) répond en flux (NDJSON ou SSE, même technique que les appels) : événement `understood` (pastilles), puis `result` (un paragraphe d'introduction + une fiche) × jusqu'à 100, puis `done`. Erreur : événement `fallback` et la recherche actuelle prend le relais. Limites d'usage : mêmes quotas que la recherche écrite (D-05, T104).
 
-## 8. Hors connexion (étape ultérieure)
-Petit index local sur le téléphone (SQLite, mots-clés, ~2 000 comptes, données légères, mise à jour par delta avec marqueurs de suppression). La recherche par le sens exige le serveur.
+## 8. Hors connexion : les 10 derniers comptes de l'historique (correction de Jeff du 2026-12-02)
+- Le téléphone garde en local (SQLite) **seulement les 10 derniers comptes** que l'utilisateur a **consultés ou appelés** (une seule liste, sans doublon, le plus récent en premier ; le 11ᵉ efface le plus ancien). **Pas** 100 comptes, **pas** d'index de 2 000 comptes.
+- Données légères uniquement : nom, secteur, quartier, petite photo, quelques offres (nom, unité, prix), date de la dernière consultation/appel. **Aucun numéro de téléphone** (D-25).
+- Hors connexion, l'écran de recherche affiche ces 10 comptes (« Vos derniers commerces consultés »), avec une recherche simple par mots dans ces 10. Appeler et Message exigent Internet : boutons visibles mais un message clair « Pas de connexion » au toucher.
+- Effacé à la déconnexion du compte. La recherche intelligente (par le sens) exige le serveur.
 
 ## 9. Ce qui reste à mesurer ou à décider
-Vitesse de Qwen 0.5B et de l'embedding sur le VPS ; qualité de `multilingual-e5-small` contre `bge-m3` sur 20 phrases d'essai (français, vocabulaire local) ; bon seuil `LLM_MAX_PARALLEL` sur le VPS ; quartier « AD » ; liste d'unités ; licence des modèles (à lire sur les fiches officielles avant usage).
+Vitesse de Qwen 0.5B et de l'embedding sur le VPS ; qualité de `multilingual-e5-small` contre `bge-m3` sur 20 phrases d'essai (français, vocabulaire local) ; bon seuil `LLM_MAX_PARALLEL` sur le VPS (départ : 4) ; liste d'unités ; licence des modèles (à lire sur les fiches officielles avant usage).

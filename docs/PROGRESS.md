@@ -155,6 +155,7 @@
 | ☐ | T186 | Recherche : mesures sur le VPS | orchestrateur | | |
 | ☐ | T187 | Mobile : écran de recherche intelligente | b2 | | |
 | ☐ | T188 | Dashboard : réglage et suivi de la recherche intelligente | c3 + c2 | | |
+| ☐ | T189 | Mobile : hors connexion, les 10 derniers comptes consultés ou appelés | b2 + b1 | | |
 | ✅ | T125 | Recette finale contre le cahier de charge | orchestrateur seul | 2026-10-22 | Tableau rempli (aucune ligne sans preuve ; 5 ⚠ nécessitent un téléphone ou une décision de Jeff). Suites finales : serveur 1 699, tableau de bord 347, mobile 1 743, appel de bout en bout p95 58 ms |
 
 ## Cahier de charge → tâches → preuve (rempli à T125)

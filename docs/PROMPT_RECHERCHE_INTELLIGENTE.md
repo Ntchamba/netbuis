@@ -9,7 +9,7 @@
 
 Tu travailles sur **NetBuis**, une application d'annuaire de commerces locaux (Maroua, Cameroun) : backend **Django 5.2 + Django REST Framework + PostgreSQL** (`backend/`), application **Flutter** (`mobile/`), tableau de bord **React + Vite + TypeScript** (`dashboard/`). Je suis Jeff, le porteur du projet. Réponds-moi en **français**, simplement, sans jargon inutile.
 
-Ta mission : construire la **recherche intelligente** décrite ci-dessous, **tâche par tâche (T180 → T188)**, en vérifiant chaque tâche avant de passer à la suivante.
+Ta mission : construire la **recherche intelligente** décrite ci-dessous, **tâche par tâche (T180 → T189)**, en vérifiant chaque tâche avant de passer à la suivante.
 
 ### 0. Avant de commencer (obligatoire)
 
@@ -138,6 +138,14 @@ La première carte doit partir **sans attendre** Qwen : si son paragraphe n'est 
 
 **T187 — Mobile : écran de recherche intelligente**. Terminé quand : écran conforme au §1 (barre en haut + « Chercher », pastilles, « Bonjour <prénom>… », **paragraphe hors carte puis carte, en alternance**, cartes = widget de carte actuel **réutilisé sans description dedans**, paragraphe en cours avec curseur et carte squelette pendant le chargement, intertitres de groupes) ; lecture du flux au fil de l'eau ; repli sur la recherche actuelle ; bandeau hors connexion existant réutilisé ; accessibilité (lecteur d'écran : chaque paragraphe lu avant sa carte, boutons étiquetés) ; tests de widgets avec un **dépôt factice** qui simule le flux ; `flutter analyze` sans erreur.
 
+**T189 — Mobile : hors connexion = les 10 derniers comptes de l'historique** (après T187). Le téléphone **ne stocke pas** les 100 résultats ni un index de comptes : il garde **seulement les 10 derniers comptes que l'utilisateur a consultés ou appelés**. Terminé quand :
+- une petite base **SQLite** locale (vérifie d'abord si l'application a déjà un stockage local réutilisable ; sinon demande-moi avant d'ajouter un paquet) contient **au plus 10 comptes** : une seule liste, sans doublon, le plus récent en premier ; consulter ou appeler un 11ᵉ compte efface le plus ancien ;
+- un compte entre dans la liste quand l'utilisateur **ouvre sa fiche** ou **touche Appeler** ;
+- données **légères** uniquement : nom, secteur, quartier, petite photo (miniature), 3 offres maximum (nom, unité, prix), date de dernière consultation/appel ; **aucun numéro de téléphone** (test qui le prouve) ;
+- **hors connexion**, l'écran de recherche affiche « Vos derniers commerces consultés » avec ces 10 cartes (même carte que d'habitude) et une recherche simple par mots dans ces 10 seulement ; les boutons Appeler et Message restent visibles mais affichent « Pas de connexion Internet » au toucher ;
+- la liste est **effacée à la déconnexion** du compte (test) ;
+- tests unitaires et de widgets ; `flutter analyze` sans erreur.
+
 **T188 — Tableau de bord : réglage et suivi**. Terminé quand : écran réservé aux administrateurs complets : interrupteur, seuil `LLM_MAX_PARALLEL`, nombre de fiches indexées / non indexées, date de la dernière réindexation, bouton « réindexer », liste des recherches sans résultat ; tests.
 
 ### 9. Vérification de chaque tâche (toi-même, jamais sur la foi d'un rapport)
@@ -154,8 +162,8 @@ La première carte doit partir **sans attendre** Qwen : si son paragraphe n'est 
 - avant d'ajouter une dépendance (règle 9) ;
 - à la fin de T185 (zone sensible) : montre-moi le résumé de la relecture ;
 - si `pgvector` ou Ollama ne peut pas être installé sur ma machine : dis-moi exactement quoi installer ;
-- à la fin de T188 : rapport final court (ce qui marche, ce qui est mesuré, ce qui ne l'est pas, ce que je dois tester sur mon téléphone).
+- à la fin de T189 : rapport final court (ce qui marche, ce qui est mesuré, ce qui ne l'est pas, ce que je dois tester sur mon téléphone).
 
-Points encore ouverts (n'invente pas, laisse un réglage ou un `À COMPLÉTER`) : le quartier que j'ai appelé « AD » ; la liste complète des quartiers de Maroua ; la liste définitive des unités.
+Points encore ouverts (n'invente pas, laisse un réglage ou un `À COMPLÉTER`) : la liste complète des quartiers de Maroua ; la liste définitive des unités. (« Domayo », « AD » ou tout autre quartier cité dans ce prompt ne sont que des exemples.)
 
 ## FIN DU PROMPT

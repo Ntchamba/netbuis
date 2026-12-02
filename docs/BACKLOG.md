@@ -765,6 +765,9 @@ Spéc. : `docs/spec/RECHERCHE_INTELLIGENTE.md`. Tout est derrière `SEARCH_AI_EN
 ### T187 — Mobile : écran de recherche intelligente (b2)
 - **Dépend de** : T185 · **Maquette** : à fournir par Jeff (sinon fiches existantes + message d'accueil) · **Terminé quand** : zone de saisie en haut, message « Bonjour <prénom>… », fiches affichées au fil du flux, paragraphe de texte entre chaque fiche (hors de la carte), repli sur la recherche actuelle, accessibilité (T120), tests avec dépôt factice.
 
+### T189 — Mobile : hors connexion, les 10 derniers comptes consultés ou appelés (b2 + b1)
+- **Dépend de** : T187 · **Terminé quand** : SQLite local avec au plus 10 comptes (consultés ou appelés, sans doublon, plus récent d'abord, le 11ᵉ efface le plus ancien) ; données légères sans numéro (test) ; affichés hors connexion avec recherche par mots dans ces 10 ; Appeler/Message → « Pas de connexion » ; effacé à la déconnexion (test) ; tests.
+
 ### T188 — Dashboard : réglage et suivi de la recherche intelligente (c3 + c2)
 - **Dépend de** : T185 · **Terminé quand** : interrupteur, seuil, état de l'indexation (nombre de fiches indexées, dernière réindexation), requêtes sans résultat ; droits « Administrateur complet » seulement.
 
