@@ -36,7 +36,8 @@ Cherche toute trace du champ unité : `grep -rn -i "unit" backend/apps/business 
 - **Classement** : exact (offre très proche + prix proche + bon quartier) → proche (un point manque) → peut vous intéresser ; puis proximité de sens, écart de prix, abonnés d'abord ; seuils en réglages.
 - **Pastilles** : ce qui est cherché, prix, quartier, secteur (plus de pastille « unité »).
 - **Paragraphes** : gabarit « <nom du commerce> propose « <nom de l'offre> » à <prix> F, quartier <quartier>. » ; le contrôle des phrases de Qwen vérifie prix, nom d'offre, nom du commerce et quartier.
-- Mise à jour de l'index à chaque création / modification / suppression d'une **offre**, et à chaque changement d'état du commerce.
+- Mise à jour de l'index à chaque création / modification / suppression d'une **offre** (seule cette offre est réindexée), et à chaque changement d'état du commerce.
+- **Offres illimitées et très descriptives** : un commerce peut avoir autant d'offres qu'il veut ; n'ajoute aucune limite (signale-moi s'il en existe une). Description trop longue pour le modèle de vecteurs : découpage en morceaux qui se chevauchent, un vecteur par morceau, le plus proche compte. Le paragraphe peut citer jusqu'à 3 offres proches du même commerce. Test de charge avec 5 à 50 offres par commerce.
 
 Ces règles sont aussi dans la nouvelle version de `docs/PROMPT_RECHERCHE_INTELLIGENTE.md` ; si ce fichier est présent dans le dossier, elle fait foi.
 

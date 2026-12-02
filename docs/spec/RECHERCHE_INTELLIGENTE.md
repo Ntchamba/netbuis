@@ -39,6 +39,7 @@ Statut : spécification de départ. Rien n'est mesuré : les chiffres de vitesse
 ## 6. Données
 - Offre : **aucun changement** du modèle (pas de champ unité). Champs utilisés : nom, description, prix, produit du catalogue.
 - Table des vecteurs **par offre** : `offer`, `profile`, `model_name`, `model_version`, `vector`, `source_text_hash`, `updated_at`. Changement de modèle = réindexation par lots, sans coupure ; l'ancien vecteur sert tant que le nouveau n'existe pas.
+- **Offres illimitées et très descriptives** (Jeff, 2026-12-02) : aucune limite au nombre d'offres par commerce ; chaque offre a son vecteur ; une description trop longue est découpée en morceaux (un vecteur par morceau) ; un commerce n'apparaît qu'une fois, classé sur sa meilleure offre, et son paragraphe peut citer jusqu'à 3 offres proches.
 - Texte factuel préparé : `facts_text`, `updated_at`.
 - Mise à jour de l'index : à chaque création/modification/blocage/abonnement (tâche en arrière-plan), plus une commande de réindexation complète.
 
